@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EREN CAN YURTERİ | AI OPERATOR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --dark-bg: #050505;
+            --terminal-green: #00ff41;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+            font-family: 'Fira Code', monospace;
+            overflow-x: hidden;
+        }
+
+        /* --- SCANLINE & GRID BACKGROUND --- */
+        body::before {
+            content: " ";
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 1000;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(var(--glass) 1px, transparent 1px),
+                linear-gradient(90deg, var(--glass) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            transform: perspective(500px) rotateX(60deg) translateY(-200px);
+            animation: grid-move 20s linear infinite;
+        }
+
+        @keyframes grid-move {
+            from {
+                background-position: 0 0;
+            }
+
+            to {
+                background-position: 0 100%;
+            }
+        }
+
+        /* --- HERO SECTION --- */
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.05) 0%, transparent 70%);
+        }
+
+        .glitch {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            position: relative;
+            text-shadow: 0.05em 0 0 var(--neon-blue), -0.05em -0.025em 0 var(--neon-purple);
+            animation: glitch 1s infinite;
+        }
+
+        @keyframes glitch {
+            0% {
+                text-shadow: 0.05em 0 0 var(--neon-blue), -0.05em -0.025em 0 var(--neon-purple);
+            }
+
+            14% {
+                text-shadow: 0.05em 0 0 var(--neon-blue), -0.05em -0.025em 0 var(--neon-purple);
+            }
+
+            15% {
+                text-shadow: -0.05em -0.025em 0 var(--neon-blue), 0.025em 0.05em 0 var(--neon-purple);
+            }
+
+            49% {
+                text-shadow: -0.05em -0.025em 0 var(--neon-blue), 0.025em 0.05em 0 var(--neon-purple);
+            }
+
+            50% {
+                text-shadow: 0.025em 0.05em 0 var(--neon-blue), 0.05em 0 0 var(--neon-purple);
+            }
+
+            99% {
+                text-shadow: 0.025em 0.05em 0 var(--neon-blue), 0.05em 0 0 var(--neon-purple);
+            }
+
+            100% {
+                text-shadow: -0.025em 0 0 var(--neon-blue), -0.025em -0.025em 0 var(--neon-purple);
+            }
+        }
+
+        /* --- CONTENT CARDS --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-blue);
+            margin: 60px 0 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .section-title::after {
+            content: "";
+            height: 2px;
+            flex-grow: 1;
+            background: linear-gradient(90deg, var(--neon-blue), transparent);
+        }
+
+        .card {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid var(--neon-blue);
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            transition: 0.3s;
+            overflow: hidden;
+            box-shadow: inset 0 0 15px rgba(0, 243, 255, 0.1);
+        }
+
+        .card:hover {
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+            transform: scale(1.01);
+            background: rgba(15, 15, 15, 0.9);
+        }
+
+        .card::before {
+            content: ">> RUNNING_SYSTEM_LOG_";
+            font-size: 0.6rem;
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            color: var(--neon-blue);
+            opacity: 0.5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border: 1px solid var(--neon-purple);
+            color: var(--neon-purple);
+            font-size: 0.8rem;
+            margin: 5px;
+            text-transform: uppercase;
+        }
+
+        /* --- FLOATING INFO --- */
+        .floating-nav {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--neon-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neon-blue);
+            text-decoration: none;
+            transition: 0.3s;
+            background: var(--dark-bg);
+        }
+
+        .nav-item:hover {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        /* --- OSCAR PROJECT SPECIAL --- */
+        .voice-visualizer {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            height: 30px;
+            margin: 15px 0;
+        }
+
+        .bar {
+            width: 4px;
+            height: 100%;
+            background: var(--neon-blue);
+            animation: wave 1s infinite;
+        }
+
+        @keyframes wave {
+
+            0%,
+            100% {
+                height: 10%;
+            }
+
+            50% {
+                height: 100%;
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: 0.8s;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        @media (max-width: 768px) {
+            .glitch {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="grid-overlay"></div>
+
+    <div class="floating-nav">
+        <a href="https://www.linkedin.com/in/eren-can-yurteri-2a96172b2/" target="_blank" class="nav-item"><i
+                class="fab fa-linkedin-in"></i></a>
+        <a href="https://github.com/yurteribey" target="_blank" class="nav-item"><i class="fab fa-github"></i></a>
+        <a href="yurterierencan@gmail.com" class="nav-item"><i class="fas fa-envelope"></i></a>
+        <a href="+90 536 080 64 42" class="nav-item"><i class="fas fa-phone"></i></a>
+    </div>
+
+    <header>
+        <div class="glitch" data-text="EREN CAN YURTERİ">EREN CAN YURTERİ</div>
+        <p style="letter-spacing: 5px; color: var(--neon-blue); margin-top: 10px;">AI & DATA SCIENCE OPERATOR</p>
+        <div style="margin-top: 20px; font-size: 0.8rem;">
+
+        </div>
+    </header>
+
+    <div class="container">
+
+        <section class="reveal">
+            <h2 class="section-title">01. HAKKINDA</h2>
+            <div class="card">
+                <p>>_ Kariyerimin başlangıcında web geliştirme alanında temel projelerle yazılım geliştirme deneyimi
+                    kazandım. Daha sonra veri bilimi ve yapay zeka alanına yönelerek veri analizi ve makine öğrenmesi
+                    odaklı projeler üzerinde çalışmalar gerçekleştirdim.</p>
+                <div style="margin-top: 15px;">
+                    <span class="badge">İNGİLİZCE: B1</span>
+                    <span class="badge">LOKASYON: ÇANKAYA/ANKARA</span>
+                    <span class="badge">TEL: 0536 080 64 42</span>
+                </div>
+            </div>
+        </section>
+        <section class="reveal">
+            <h2 class="section-title">02.EĞİTİM</h2>
+            <div class="card">
+                <p>ANKARA MEDİPOL ÜNİVERSİTESİ</p>
+                <div style="margin-top: 15px;">
+                    <span class="badge">YÖNETİM BİLİŞİM SİSTEMLERİ</span>
+                    <span class="badge">%100 BURSLI</span>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="reveal">
+            <h2 class="section-title">03. DENEYİM_GÜNLÜĞÜ</h2>
+
+            <div class="card">
+                <h3 style="color: var(--neon-purple);">Lotus AI Bilişim [STAJYER]</h3>
+                <p style="font-size: 0.7rem; color: var(--neon-blue);">EYLÜL 2025 - KASIM 2025</p>
+                <p style="margin-top: 10px;">Staj sürecimde KNIME ve Python tabanlı DSML çalışmaları kapsamında ETL
+                    süreçleri
+                    (PostgreSQL ve DataFrame yapıları) ile veri işleme, veri görselleştirme ve sınıflandırma,
+                    kümeleme, regresyon, asosiasyon kuralları ile anomali tespiti dahil olmak üzere beş farklı makine
+                    öğrenmesi projesi geliştirdim; ayrıca yazılım geliştirme yetkinliğimi artırmak amacıyla Django ve
+                    React teknolojileriyle uçtan uca proje deneyimi kazandı
+                </p>
+            </div>
+
+            <div class="card">
+                <h3 style="color: var(--neon-purple);">Sca Social [STAJYER]</h3>
+                <p style="font-size: 0.7rem; color: var(--neon-blue);">MART 2025 - NİSAN 2025</p>
+                <p style="margin-top: 10px;">SCA Social Proje Yönetimi stajyerliği sürecinde, proje yönetimi, bilişim
+                    hukuku,
+                    yönetim ve organizasyon ile yapay zeka ve veri bilimi alanlarında temel bilgiler
+                    edindim.Bu eğitimler, hem yasal düzenlemeler hem de teknoloji ve ekip yönetimi
+                    konularında yetkinlik kazanmamı sağladı.</p>
+            </div>
+
+            <div class="card">
+                <h3 style="color: var(--neon-purple);">Lord E-Eğitim ve Danışmanlık [STAJYER]</h3>
+                <p style="font-size: 0.7rem; color: var(--neon-blue);">EKİM 2024 - KASIM 2024</p>
+                <p style="margin-top: 10px;">Verileri görselleştirerek şirketlere yönelik raporlar hazırladım, makine
+                    öğrenimi
+                    algoritmaları ve veri temizliği uyguladım.Ayrıca, model doğrulama ve
+                    optimizasyon çalışmaları yaparak sonuçların doğruluğunu artırdım.</p>
+            </div>
+
+            <div class="card">
+                <h3 style="color: var(--neon-purple);">Serbest Mali Müşavir [STAJYER]</h3>
+                <p style="font-size: 0.7rem; color: var(--neon-blue);">HAZİRAN 2024 - EYLÜL 2024</p>
+                <p style="margin-top: 10px;">Finansal verilerin analiz edilmesine destek olarak, muhasebe yazılımları ve
+                    veri
+                    giriş sistemleri üzerinde çalıştım.Ayrıca, raporlama süreçlerini destekleyerek bu
+                    süreçleri daha verimli hale getirmek için çözümler geliştirdim.Veri görselleştirme
+                    teknikleri kullanarak şirket raporları hazırladım.</p>
+            </div>
+        </section>
+
+        <section class="reveal">
+            <h2 class="section-title">04. AKTİF_SİSTEMLER (PROJELER)</h2>
+
+            <div class="card">
+                <h3>OSCAR: YAPAY ZEKA DESTEKLİ ASİSTAN</h3>
+                <div class="voice-visualizer">
+                    <div class="bar" style="animation-delay: 0.1s"></div>
+                    <div class="bar" style="animation-delay: 0.3s"></div>
+                    <div class="bar" style="animation-delay: 0.2s"></div>
+                    <div class="bar" style="animation-delay: 0.5s"></div>
+                    <div class="bar" style="animation-delay: 0.4s"></div>
+                </div>
+                <p>Python ile geliştirilen Oscar Kurumsal Yapay Zekâ Asistanı; OpenAI GPT,
+                    LangChain ve RAG mimarisi kullanarak doğal dil işleme ve akıllı yanıt üretimi
+                    sağlar. SQLite ve SQL tabanlı, departmanlara özel (Satış, Finans, İK vb.)
+                    veritabanları ile entegre çalışır ve ERP/CRM sistemlerinden gerçek zamanlı veri
+                    çekebilir. SpeechRecognition ile sesli komutları algılar ve günlük dilde etkileşim
+                    sunar. Scikit-learn ve XGBoost algoritmalarıyla geçmiş verileri analiz ederek
+                    makine öğrenmesi tabanlı tahminler üretir. Mobil arayüzü Flutter, arka ucu
+                    FastAPI/Flask REST API mimarisiyle geliştirilmiştir.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>AI MÜŞTERİ TAKİP SİSTEMİ</h3>
+                <p>Bir kuru temizleme ve terzi işletmesi için Python (Tkinter) tabanlı yapay zekâ
+                    destekli bir müşteri takip sistemi geliştirdim. Uygulamada sipariş kayıtları
+                    SQLite yapısı ile yönetilmekte, tamamlanan ürünler arayüz üzerinden
+                    işaretlenmektedir. İlk 100 sipariş verisi kullanılarak scikit-learn kütüphanesi ile
+                    eğitilen Linear Regression modeli; sipariş yoğunluğu, ürün türü ve zaman
+                    bilgilerine göre teslim süresi tahmini yapmaktadır. Sistem, ürün tamamlandığında
+                    müşterilere otomatik bilgilendirme mesajı gönderecek şekilde tasarlanmıştır</p>
+            </div>
+        </section>
+
+        <section class="reveal">
+            <h2 class="section-title">05. SERTİFİKA_DATABASE</h2>
+            <div class="card" style="border-left: 5px solid var(--neon-purple);">
+                <p><strong>• YAPAY ZEKA BOOTCAMP (Miuul):</strong> Python, AI Agent geliştirme, otomasyon.</p>
+                <p><strong>• PROMPT MÜHENDİSLİĞİ (AI Master):</strong> LLM optimizasyonu ve bağlam yönetimi.</p>
+                <p><strong>• SOSYAL AKILLA YAPAY ZEKA:</strong> Kurumsal entegrasyon ve sosyal etki boyutu.</p>
+
+            </div>
+        </section>
+
+    </div>
+
+    <footer
+        style="text-align: center; padding: 100px 0; font-size: 0.7rem; color: var(--neon-blue); letter-spacing: 3px;">
+
+        <p>&copy; 2026 EREN CAN YURTERİ</p>
+    </footer>
+
+    <script>
+        // --- SCROLL REVEAL ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- MOUSE PARALLAX FOR CARDS ---
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                let rect = card.getBoundingClientRect();
+                let x = e.clientX - rect.left;
+                let y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+
+                let centerX = rect.width / 2;
+                let centerY = rect.height / 2;
+                let rotateX = (y - centerY) / 10;
+                let rotateY = (centerX - x) / 10;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+            });
+        });
+    </script>
+</body>
+
+</html>
