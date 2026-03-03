@@ -1,0 +1,1 @@
+# yurteribey.github.io
